@@ -2,7 +2,7 @@
 
 A cross-platform Python CLI application for compressing videos stored in Google Drive using FFmpeg.
 
-> **Status:** 🚧 Early development — project architecture and implementation are being built step by step.
+> **Status:** 🚧 Early development — project architecture and implementation are being built step by step. Local FFmpeg compression (single file and folder batch) is implemented; Google Drive integration has not started yet.
 
 ## What is GDrive Compressor?
 
@@ -11,6 +11,32 @@ GDrive Compressor is an open-source command-line tool designed to help users red
 The application will allow a user to authenticate their own Google account, select a Google Drive folder (or eventually scan the entire Drive), find video files, download them one at a time, compress them locally using FFmpeg, upload the compressed version back to Google Drive, verify the upload, and then move the original cloud video to the Google Drive Trash.
 
 The original downloaded video on the user's computer will **never be deleted automatically**. The user can review and delete local originals manually after confirming that the compressed versions are working correctly.
+
+## Current Usage
+
+Google Drive integration is not built yet — today the CLI only compresses **local**
+files with FFmpeg using fixed default settings (`libx264`, `crf 28`, `preset
+medium`, `aac` audio).
+
+Compress a single file:
+
+```bash
+gdrive-compressor input.mp4 [output.mp4]
+```
+
+If no output path is given, it defaults to `<name>_compressed<ext>` next to the
+input. The original file is never modified.
+
+Compress every video in a folder:
+
+```bash
+gdrive-compressor input_folder output_folder
+```
+
+Folder mode is used automatically when the first argument is a directory. Each
+video is written to `output_folder` as `<name>_comp<ext>`. If that file already
+exists it's skipped, so re-running the same command after an interruption resumes
+the batch instead of redoing finished files.
 
 ## Planned Workflow
 
@@ -232,7 +258,7 @@ Set up the Python project properly:
 - Git configuration
 - Initial README and license
 
-### Phase 2 — Local Video Compression
+### Phase 2 — Local Video Compression ✅ Implemented
 
 Before integrating Google Drive, build the local compression engine.
 
@@ -251,13 +277,14 @@ Output folder
 
 The application should be able to:
 
-- Find supported video files
-- Process videos one by one
-- Invoke FFmpeg
-- Track compression progress
-- Report original and compressed sizes
-- Handle FFmpeg failures
-- Preserve the original file
+- [x] Find supported video files
+- [x] Process videos one by one
+- [x] Invoke FFmpeg
+- [x] Report original and compressed sizes
+- [x] Handle FFmpeg failures (per-file, batch continues)
+- [x] Preserve the original file
+- [x] Skip files already compressed in the output folder (basic resume)
+- [ ] Progress tracking beyond per-file start/done logging
 
 ### Phase 3 — CLI Experience
 
@@ -397,7 +424,6 @@ Other possible future features include:
 - H.264 / H.265 / AV1 options
 - Resolution presets
 - Custom quality settings
-- Batch processing
 - Better duplicate detection
 - Optional GUI
 
